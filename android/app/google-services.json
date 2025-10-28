@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "29658573341",
+    "project_id": "demo2-86077",
+    "storage_bucket": "demo2-86077.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:29658573341:android:9a35953a87d7f8c893f4f4",
+        "android_client_info": {
+          "package_name": "com.example.gemini_provider"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "29658573341-sdkj7kjjat314u7dtc1cnu8e3fn59u2a.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.gemini_provider",
+            "certificate_hash": "a789e505c817a122ea906ea6eaa3d48b3a30ab18"
+          }
+        },
+        {
+          "client_id": "29658573341-pitos3blkggf3346gicpe699d9d6m9h2.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAUYDFR_r0TCB1KEhafagfMVKRTAnAWffo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "29658573341-pitos3blkggf3346gicpe699d9d6m9h2.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "29658573341-md00c2rou8m4raord0mdi1d9qs2pcad9.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.geminiProvider"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
