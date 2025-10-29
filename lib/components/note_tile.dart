@@ -36,9 +36,9 @@ class NoteTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final formattedTime = _formatTime(note.date);
 
-    return Card(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+    return Card(
       margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      child: ListTile(tileColor: const Color(0xFFF5F5F5),
+      child: ListTile(tileColor: const Color(0xFFF5F5F5),shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         title: Text(
           note.title,
           style: const TextStyle(fontWeight: FontWeight.w700,color: Color(0xFF263238),fontSize: 20),

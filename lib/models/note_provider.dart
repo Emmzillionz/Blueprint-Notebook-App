@@ -32,9 +32,11 @@ class NoteProvider with ChangeNotifier {
   }
   User? get currentUser => _auth.currentUser;
 
-  List<Note> get archivedNotes {
-    return _allNotes.where((n) => n.isArchived).toList();
-  }
+  List<Note> get activeNotes =>
+      _allNotes.where((note) => !note.isArchived).toList();
+
+  List<Note> get archivedNotes =>
+      _allNotes.where((note) => note.isArchived).toList();
 
   void setListKey(GlobalKey<SliverAnimatedListState> key) {
     _listKey = key;
@@ -60,10 +62,9 @@ class NoteProvider with ChangeNotifier {
 
   // --- DATA SYNCHRONIZATION (Firestore Listener) ---
   void _fetchNotesStream() {
-    final userId = currentUserId;
+    final userId = _auth.currentUser?.uid;
     if (userId == null) {
       _notesSubscription?.cancel();
-      _notesSubscription = null;
       _allNotes.clear();
       notifyListeners();
       return;
@@ -71,18 +72,14 @@ class NoteProvider with ChangeNotifier {
 
     _notesSubscription?.cancel();
 
-    final userNotesQuery = _firestore
+    _notesSubscription = _firestore
         .collection('users')
         .doc(userId)
         .collection('notes')
         .orderBy('timestamp', descending: true)
-        .snapshots();
-
-    _notesSubscription = userNotesQuery.listen((snapshot) {
-      _allNotes = snapshot.docs.map((doc) {
-        return Note.fromFirestore(doc, null);
-      }).toList();
-
+        .snapshots()
+        .listen((snapshot) {
+      _allNotes = snapshot.docs.map((doc) => Note.fromFirestore(doc, null)).toList();
       notifyListeners();
     });
   }
@@ -149,28 +146,26 @@ class NoteProvider with ChangeNotifier {
     await FirebaseFirestore.instance.collection('notes').doc(noteId).delete();
   }
 
-  Future<Note?> archiveNote(String noteId) async {
-    final noteIndex = _allNotes.indexWhere((n) => n.id == noteId);
-    if (noteIndex == -1) return null;
 
-    final originalNote = _allNotes[noteIndex];
-
-    await FirebaseFirestore.instance.collection('notes').doc(noteId).update({
-      'isArchived': true,
-      'timestamp': Timestamp.now(),
-      'date': Timestamp.now(),
-    });
-    // The stream listener handles the local list update and notification.
-    return originalNote;
+  Future<void> archiveNote(String id) async {
+    final uid = _auth.currentUser!.uid;
+    await _firestore
+        .collection('users')
+        .doc(uid)
+        .collection('notes')
+        .doc(id)
+        .set({'isArchived': true}, SetOptions(merge: true));
   }
 
-  Future<void> unarchiveNote(Note note) async {
-    await FirebaseFirestore.instance.collection('notes').doc(note.id).update({
-      'isArchived': false,
-      'timestamp': Timestamp.now(),
-      'date': Timestamp.now(),
-    });
-    // The stream listener handles the local list update and notification.
+
+  Future<void> unarchiveNote(String id) async {
+    final uid = _auth.currentUser!.uid;
+    await _firestore
+        .collection('users')
+        .doc(uid)
+        .collection('notes')
+        .doc(id)
+        .set({'isArchived': false}, SetOptions(merge: true));
   }
 
   // --- SEARCH AND LOGOUT ---
@@ -204,5 +199,16 @@ class NoteProvider with ChangeNotifier {
       debugPrint("Error deleting note: $e");
       // Handle error appropriately (e.g., show a snackbar)
     }
+  }
+  NoteProvider() {
+    _auth.userChanges().listen((user) {
+      if (user != null) {
+        _fetchNotesStream();
+      } else {
+        _notesSubscription?.cancel();
+        _allNotes.clear();
+        notifyListeners();
+      }
+    });
   }
 }

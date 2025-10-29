@@ -54,17 +54,15 @@ class CustomBottomNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return BottomNavigationBar(
       currentIndex: currentIndex,
-      selectedItemColor: const Color(0xFF000000),
-      unselectedItemColor: const Color(0xFF000000),
+      selectedItemColor: const Color(0xFF4FC3F7),
+      unselectedItemColor: Colors.grey,
       backgroundColor: Colors.white,
       onTap: onNavItemTapped,
       items: [
         BottomNavigationBarItem(
           icon: Icon(
-            currentIndex == 0
-                ? Icons.home
-                : Icons.home_outlined,
-            color: const Color(0xFF000000),
+            currentIndex == 0 ? Icons.home : Icons.home_outlined,
+            color: currentIndex == 0 ? const Color(0xFF4FC3F7) : Colors.grey,
             size: 22,
           ),
           label: 'Chart',
@@ -74,7 +72,7 @@ class CustomBottomNavBar extends StatelessWidget {
             currentIndex == 1
                 ? Icons.account_circle
                 : Icons.account_circle_outlined,
-            color: const Color(0xFF000000),
+            color: currentIndex == 1 ? const Color(0xFF4FC3F7) : Colors.grey,
             size: 22,
           ),
           label: 'Account',
