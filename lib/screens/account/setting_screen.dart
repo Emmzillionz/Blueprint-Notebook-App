@@ -21,7 +21,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               fontFamily: 'PolySans',
             )),
       ),
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
         children: [
           SafeArea(
@@ -34,7 +34,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ListTile(
                   title: const Text(
                     'Push notifications',
-                    style: TextStyle(fontWeight: FontWeight.w600),
+                    style: TextStyle(fontWeight: FontWeight.w600,),
                   ),
                   subtitle: const Text(
                     "Allow notifications so you won't miss any update from us.",
@@ -43,7 +43,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     value: _pushNotificationEnabled,
                     onChanged: (bool value) {
                       setState(() {
-                        _pushNotificationEnabled =value;
+                        _pushNotificationEnabled = true;
                       });
                     },activeColor: const Color(0xFF316DEF),
                     inactiveThumbColor: Colors.grey,

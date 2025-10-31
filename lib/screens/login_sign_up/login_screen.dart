@@ -38,7 +38,7 @@ class _LoginScreenState extends State<LoginScreen> {
       // navigate to the next screen with escape
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
-          builder: (context) => const NavMainScreen(),
+          builder: (context) =>  const NavMainScreen(),
         ),
       );
     } else {

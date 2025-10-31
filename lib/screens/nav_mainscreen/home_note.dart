@@ -8,7 +8,7 @@ import 'package:provider/provider.dart';
 
 import '../../components/note_tile.dart';
 import '../../models/note_model.dart';
-import '../../models/note_provider.dart';
+import '../../provider/note_provider.dart';
 import '../edit_note_sreen.dart';
 
 class HomeNote extends StatefulWidget {
@@ -53,6 +53,7 @@ class _HomeNoteState extends State<HomeNote> {
     });
   }
 
+
   @override
   void dispose() {
     _searchController.removeListener(_onSearchChanged);
@@ -60,14 +61,13 @@ class _HomeNoteState extends State<HomeNote> {
     super.dispose();
   }
 
+
+
   @override
   Widget build(BuildContext context) {
-    final newNote = Provider.of<NoteProvider>(context, listen: false)
-        .createNewNotePlaceholder();
     final noteProvider = context.watch<NoteProvider>();
     final notesList = noteProvider.notes;
     final isSearching = noteProvider.searchQuery.isNotEmpty;
-
     Widget buildContent() {
       if (isSearching && notesList.isEmpty) {
         // Show "No Results" message
@@ -100,79 +100,15 @@ class _HomeNoteState extends State<HomeNote> {
 
             final note = notesList[index];
             return SizeTransition(
-              sizeFactor: animation,
-              child: Dismissible(
-                key: Key(note.id),
-                background: Container(
-                  color: Colors.red,
-                  alignment: Alignment.centerLeft,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: const Icon(Icons.delete, color: Colors.white),
+               sizeFactor: animation,
+              child: ListTile(
+                title: Text(note.title),
+                subtitle: Text(note.content),
+                trailing: IconButton(
+                  icon: const Icon(Icons.delete),
+                  onPressed: () {},
                 ),
-                secondaryBackground: Container(
-                  color: Colors.blue,
-                  alignment: Alignment.centerRight,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: const Icon(Icons.archive, color: Colors.white),
-                ),
-                confirmDismiss: (direction) async {
-                  final provider = context.read<NoteProvider>();
-                  if (direction == DismissDirection.startToEnd) {
-                    // Swipe left → right = DELETE
-                    final confirm = await showDialog<bool>(
-                      context: context,
-                      builder: (ctx) => AlertDialog(
-                        title: const Text("Delete Note"),
-                        content: const Text(
-                            "Are you sure you want to delete this note?"),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.of(ctx).pop(false),
-                            child: const Text("Cancel"),
-                          ),
-                          TextButton(
-                            onPressed: () => Navigator.of(ctx).pop(true),
-                            child: const Text("Delete"),
-                          ),
-                        ],
-                      ),
-                    );
-                    if (confirm == true) {
-                      await provider.deleteNote(note.id);
-                      return true;
-                    }
-                    return false;
-                  } else {
-                    // Archive
-                    provider.archiveNote(note.id);
-
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: const Text("Note archived"),
-                        action: SnackBarAction(
-                          backgroundColor: const Color(0xFF4FC3F7),
-                          label: "UNDO",
-                          textColor: Colors.white,
-                          onPressed: () {
-                            provider.unarchiveNote(note.id); // restore
-                          },
-                        ),
-                      ),
-                    );
-                    return false;
-                  }
-                },
-                child: GestureDetector(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => NewScreen(note: note)),
-                    );
-                  },
-                  child: NoteTile(note: note, onRemove: () {}),
-                ),
-              ),
+              )
             );
           },
         );
@@ -180,7 +116,7 @@ class _HomeNoteState extends State<HomeNote> {
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
@@ -207,7 +143,7 @@ class _HomeNoteState extends State<HomeNote> {
                     fontSize: 24),
               ),
             ),
-            backgroundColor: const Color(0xFFFFFFFF),
+            backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(70),
               child: Padding(
@@ -228,151 +164,71 @@ class _HomeNoteState extends State<HomeNote> {
                     hintStyle: const TextStyle(color: Color(0xFF78909C)),
                     prefixIcon:
                         const Icon(Icons.search, color: Color(0xFF546E7A)),
-                    fillColor: const Color(0xFFF5F5F5),
+                    fillColor: Theme.of(context).hoverColor,
                     filled: true,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide.none,
                     ),
                     contentPadding: const EdgeInsets.symmetric(vertical: 8.0),
-                    focusColor: const Color(0xFFF5F5F5),
                   ),
-                  cursorColor: const Color(0xFF4FC3F7),
                 ),
               ),
             ),
           ),
-          const SliverToBoxAdapter(
+          SliverToBoxAdapter(
             child: Padding(
-              padding: EdgeInsets.all(16.0),
-              child: Text(
-                'Recent Notes:',
-                style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF263238)),
-              ),
+              padding: const EdgeInsets.all(16.0),
+              child: Text('Recent Notes:',
+                  style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),),
             ),
           ),
           StreamBuilder<QuerySnapshot>(
-              stream: FirebaseFirestore.instance
-                  .collection('users')
-                  .doc(FirebaseAuth.instance.currentUser!.uid)
-                  .collection('notes')
-                  .orderBy('timestamp', descending: true)
-                  .snapshots(),
-              builder: (context, snapshot) {
-                if (!snapshot.hasData) {
-                  return const SliverFillRemaining(
-                    child: Center(child: CircularProgressIndicator()),
-                  );
-                }
-
-                // Convert docs to Note objects
-                final allNotes = snapshot.data!.docs
-                    .map((doc) => Note.fromFirestore(
-                        doc as DocumentSnapshot<Map<String, dynamic>>, null))
-                    .toList();
-
-                // Apply search filter locally
-                final query = _searchController.text.toLowerCase();
-                final filteredNotes = query.isEmpty
-                    ? allNotes
-                    : allNotes
-                        .where((n) =>
-                            n.title.toLowerCase().contains(query) ||
-                            n.content.toLowerCase().contains(query))
-                        .toList();
-
-                if (filteredNotes.isEmpty) {
-                  return const SliverFillRemaining(
-                    child: Center(child: Text("No results found")),
-                  );
-                }
-
-                return SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final note = filteredNotes[index];
-                      return Dismissible(
-                        key: Key(note.id),
-                        background: Container(
-                          color: Colors.red,
-                          alignment: Alignment.centerLeft,
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: const Icon(Icons.delete, color: Colors.white),
-                        ),
-                        secondaryBackground: Container(
-                          color: Colors.blue,
-                          alignment: Alignment.centerRight,
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: const Icon(Icons.archive, color: Colors.white),
-                        ),
-                        confirmDismiss: (direction) async {
-                          if (direction == DismissDirection.startToEnd) {
-                            final confirm = await showDialog<bool>(
-                              context: context,
-                              builder: (ctx) => AlertDialog(
-                                title: const Text("Delete Note"),
-                                content: const Text(
-                                    "Are you sure you want to delete this note?"),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () =>
-                                        Navigator.of(ctx).pop(false),
-                                    child: const Text("Cancel"),
-                                  ),
-                                  TextButton(
-                                    onPressed: () =>
-                                        Navigator.of(ctx).pop(true),
-                                    child: const Text("Delete"),
-                                  ),
-                                ],
-                              ),
-                            );
-                            if (confirm == true) {
-                              await context
-                                  .read<NoteProvider>()
-                                  .deleteNote(note.id);
-                              return true;
-                            }
-                            return false;
-                          } else {
-                            await context
-                                .read<NoteProvider>()
-                                .archiveNote(note.id);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: const Text("Note archived"),
-                                action: SnackBarAction(
-                                  label: "UNDO",
-                                  onPressed: () {
-                                    context
-                                        .read<NoteProvider>()
-                                        .unarchiveNote(note.id);
-                                  },
-                                ),
-                              ),
-                            );
-                            return false;
-                          }
-                        },
-                        child: GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) => NewScreen(note: note)),
-                            );
-                          },
-                          child: NoteTile(note: note, onRemove: () {}),
-                        ),
-                      );
-                    },
-                    childCount: filteredNotes.length,
-                  ),
+            stream: FirebaseFirestore.instance
+                .collection('users')
+                .doc(FirebaseAuth.instance.currentUser!.uid)
+                .collection('notes')
+                .orderBy('timestamp', descending: true)
+                .snapshots(),
+            builder: (context, snapshot) {
+              if (!snapshot.hasData) {
+                return const SliverFillRemaining(
+                  child: Center(child: CircularProgressIndicator()),
                 );
-              })
+              }
+
+              final allNotes = snapshot.data!.docs
+                  .map((doc) => Note.fromFirestore(doc as DocumentSnapshot<Map<String, dynamic>>, null))
+                  .toList();
+
+              final query = _searchController.text.toLowerCase();
+              final notes = allNotes
+                  .where((note) => !note.isArchived) // ✅ filter out archived
+                  .where((note) =>
+              note.title.toLowerCase().contains(query) ||
+                  note.content.toLowerCase().contains(query))
+                  .toList();
+              if (notes.isEmpty) {
+                return const SliverFillRemaining(
+                  child: Center(child: Text("No results found")),
+                );
+              }
+              return SliverList(
+                delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                    final note = notes[index];
+                    return NoteTile(note: note,);
+                  },childCount: notes.length,
+                ),
+              );
+            },
+          ),
+          const SliverToBoxAdapter(
+            child: SizedBox(height: 120),
+          )
         ],
       ),
       floatingActionButton: FloatingActionButton(

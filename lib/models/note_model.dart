@@ -16,7 +16,7 @@ class Note {
     required this.title,
     required this.content,
     required this.date,
-    this.isArchived = false,
+     this.isArchived = false,
   });
 
   Note copyWith({

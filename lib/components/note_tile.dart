@@ -38,15 +38,22 @@ class NoteTile extends StatelessWidget {
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      child: ListTile(tileColor: const Color(0xFFF5F5F5),shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      child: ListTile(
+        tileColor: Theme.of(context).cardTheme.color,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(15),
+        ),
         title: Text(
           note.title,
-          style: const TextStyle(fontWeight: FontWeight.w700,color: Color(0xFF263238),fontSize: 20),
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(style: const TextStyle(color: Color(0xFF78909C),fontSize: 15,fontWeight: FontWeight.w600,),
+            Text(
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.normal,fontSize: 15
+                  ),
               note.content,
               maxLines: 2,
               overflow: TextOverflow.ellipsis, // Truncate long content

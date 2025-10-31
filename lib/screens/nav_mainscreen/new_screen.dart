@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/note_model.dart';
-import '../../models/note_provider.dart';
+import '../../provider/note_provider.dart';
 
 class NewScreen extends StatefulWidget {
   final Note note;
@@ -27,27 +27,28 @@ class _NewScreenState extends State<NewScreen> {
 
 
   Future<void> _saveAndExit() async {
-    debugPrint("➡️ Save button pressed"); // check if this prints
+    debugPrint("➡️ Save button pressed");
+    final title = _titleController.text.trim();
+    final content = _contentController.text.trim();
+
+    // ✅ Prevent saving if both fields are empty
+    if (title.isEmpty && content.isEmpty) {
+      debugPrint("⚠️ Empty note — not saving.");
+      if (mounted) Navigator.pop(context);
+      return;
+    }
 
     try {
       final provider = Provider.of<NoteProvider>(context, listen: false);
-
-      widget.note.title = _titleController.text.trim();
-      widget.note.content = _contentController.text.trim();
+      widget.note.title = title;
+      widget.note.content = content;
       widget.note.date = DateTime.now();
-
       await provider.saveNote(widget.note);
-
-      if (mounted) {
-        Navigator.pop(context);
-      }
+      if (mounted) Navigator.pop(context);
     } catch (e) {
       debugPrint("❌ Error in saveAndExit: $e");
     }
   }
-
-
-
 
   @override
   Widget build(BuildContext context) {

@@ -1,45 +1,32 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gemini_provider/screens/account/setting_screen.dart';
 import 'package:gemini_provider/screens/login_sign_up/login_screen.dart';
-import 'package:gemini_provider/screens/nav_mainscreen/archive_screen.dart';
+import 'package:gemini_provider/screens/account/archive_screen.dart';
 import 'package:persistent_bottom_nav_bar_v2/persistent_bottom_nav_bar_v2.dart';
 import 'package:provider/provider.dart';
 
-import '../../models/note_provider.dart';
+import '../../provider/note_provider.dart';
+import '../../provider/theme_provider.dart';
 import 'notification.dart';
 
-class AccountScreen extends StatefulWidget {
+class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key});
 
   @override
-  State<AccountScreen> createState() => _AccountScreenState();
-}
-void _onLogoutPressed(BuildContext context) async {
-  final provider = context.read<NoteProvider>();
-
-  await provider.signOut();
-
-  // Navigate to the login/auth screen and prevent going back
-  if (context.mounted) {
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (context) => const LoginScreen()),
-          (Route<dynamic> route) => false,
-    );
-  }
-}
-
-class _AccountScreenState extends State<AccountScreen> {
-  @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+    final user = FirebaseAuth.instance.currentUser;
+
+
     return Scaffold(
-      backgroundColor: const Color(0xFFE0F7FA),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SingleChildScrollView(
-        padding: const EdgeInsets.only(
-          top: 30,
-        ),
+        padding: const EdgeInsets.only(top: 30),
         child: Column(
           children: [
+            // Top bar
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -47,74 +34,74 @@ class _AccountScreenState extends State<AccountScreen> {
                   onPressed: () {
                     pushScreenWithoutNavBar(context, const SettingsScreen());
                   },
-                  icon: const Icon(
-                    Icons.settings,
+                  icon: Icon(Icons.settings_outlined, color: Theme.of(context).iconTheme.color),
+                ),
+                Text(
+                  "Account",
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-                const Text("Account"),
                 IconButton(
                   onPressed: () {
-                    pushScreenWithoutNavBar(
-                      context,
-                      const NotificationScreen(),
-                    );
+                    pushScreenWithoutNavBar(context, const NotificationScreen());
                   },
-                  icon: const Icon(Icons.notifications),
+                  icon: Icon(Icons.notifications_outlined, color: Theme.of(context).iconTheme.color),
                 ),
               ],
             ),
-            const SizedBox(
-              height: 25,
-            ),
-            const CircleAvatar(
+
+            const SizedBox(height: 25),
+
+            // Avatar
+            CircleAvatar(
               radius: 51,
-              backgroundColor: Colors.white,
-              child: CircleAvatar(
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              child: const CircleAvatar(
                 radius: 50,
-                backgroundColor: Colors.cyan,
+                backgroundColor: Colors.white,
               ),
             ),
-            const SizedBox(
-              height: 20,
+
+            const SizedBox(height: 20),
+
+            // Email and Name
+            Text(
+              'Email: ${user?.email ?? 'No email'}',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 18),
             ),
-            const Text('Okediji Emmanuel', style: TextStyle()),
-            const SizedBox(
-              height: 20,
+            const SizedBox(height: 20),
+            Text(
+              'Name: ${user?.displayName ?? 'No name set'}',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 18),
             ),
-            const Text('okedijiemmanuel@gmail.com'),
-            const SizedBox(
-              height: 25,
+
+            const SizedBox(height: 25),
+
+            // List items
+            _buildListTile(context, "Profile Details", Icons.person_2_outlined),
+            _buildListTile(
+              context,
+              "Archives",
+              Icons.archive_outlined,
+              onTap:(){},
             ),
+            _buildListTile(context, "Help and Support", Icons.help_outline),
+
+            // Theme toggle
             ListTile(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(15),
-                side: const BorderSide(
-                  color: Colors.black,
-                  width: 1,
-                ),
+              title: const Text("Theme"),
+              leading: const Icon(Icons.brightness_6_outlined),
+              trailing: Switch(
+                value: themeProvider.isDarkMode,
+                onChanged: themeProvider.toggleTheme,
+                activeColor: Theme.of(context).colorScheme.primary,
               ),
-              title: const Text("Edit Profile"),
-              leading: SvgPicture.asset('assets/images/edit.svg'),
-              trailing: const Icon(Icons.arrow_forward_ios_outlined),
             ),
-            ListTile(
-              onTap: () =>
-                  pushScreenWithoutNavBar(context, const ArchiveScreen()),
-              title: const Text("Archives"),
-              leading: const Icon(Icons.archive_outlined),
-              trailing: const Icon(Icons.arrow_forward_ios_outlined),
-            ),
-            const ListTile(
-              title: Text("Help and Support"),
-              leading: Icon(Icons.logout_outlined),
-              trailing: Icon(Icons.arrow_forward_ios_outlined),
-            ),
-            const ListTile(
-              title: Text("Theme"),
-              leading: Icon(Icons.logout_outlined),
-              trailing: Icon(Icons.arrow_forward_ios_outlined),
-            ),
+
             const Divider(),
+
+            // Logout
             ListTile(
               onTap: () => _onLogoutPressed(context),
               title: const Text("Log out"),
@@ -125,5 +112,33 @@ class _AccountScreenState extends State<AccountScreen> {
         ),
       ),
     );
+  }
+
+  Widget _buildListTile(BuildContext context, String title, IconData icon, {VoidCallback? onTap}) {
+    return ListTile(
+      onTap: onTap,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(15),
+        side: BorderSide(
+          color: Theme.of(context).dividerColor,
+          width: 1,
+        ),
+      ),
+      title: Text(title),
+      leading: Icon(icon),
+      trailing: const Icon(Icons.arrow_forward_ios_outlined),
+    );
+  }
+
+  void _onLogoutPressed(BuildContext context) async {
+    final provider = context.read<NoteProvider>();
+    await provider.signOut();
+
+    if (context.mounted) {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (context) => const LoginScreen()),
+            (Route<dynamic> route) => false,
+      );
+    }
   }
 }

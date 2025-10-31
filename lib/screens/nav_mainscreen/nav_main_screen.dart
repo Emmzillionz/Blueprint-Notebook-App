@@ -12,15 +12,14 @@ class NavMainScreen extends StatefulWidget {
 }
 
 class _NavMainScreenState extends State<NavMainScreen> {
-  int _currentIndex = 0; // Tracks selected nav bar item (0 = Home, 1 = Account)
+  ThemeMode _themeMode = ThemeMode.light;
+  void _toggleTheme(bool isDark) {
+    setState(() {
+      _themeMode = isDark ? ThemeMode.dark : ThemeMode.light;
+    });
+  }
 
-  // List of main screens
-  final List<Widget> _screens = [
-    const HomeNote(),
-    const AccountScreen(),
-  ];
-
-  // Update the current index when a nav item is tapped
+  int _currentIndex = 0;
   void _onNavItemTapped(int index) {
     setState(() {
       _currentIndex = index;
@@ -29,6 +28,10 @@ class _NavMainScreenState extends State<NavMainScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final List<Widget> _screens = [
+      const HomeNote(),
+      const AccountScreen(),
+    ];
     return Scaffold(
       body: _screens[_currentIndex],
       bottomNavigationBar: CustomBottomNavBar(
@@ -55,14 +58,14 @@ class CustomBottomNavBar extends StatelessWidget {
     return BottomNavigationBar(
       currentIndex: currentIndex,
       selectedItemColor: const Color(0xFF4FC3F7),
-      unselectedItemColor: Colors.grey,
-      backgroundColor: Colors.white,
+      unselectedItemColor: Theme.of(context).iconTheme.color,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       onTap: onNavItemTapped,
       items: [
         BottomNavigationBarItem(
           icon: Icon(
             currentIndex == 0 ? Icons.home : Icons.home_outlined,
-            color: currentIndex == 0 ? const Color(0xFF4FC3F7) : Colors.grey,
+            color: currentIndex == 0 ? const Color(0xFF4FC3F7) : Theme.of(context).iconTheme.color,
             size: 22,
           ),
           label: 'Chart',
@@ -72,7 +75,7 @@ class CustomBottomNavBar extends StatelessWidget {
             currentIndex == 1
                 ? Icons.account_circle
                 : Icons.account_circle_outlined,
-            color: currentIndex == 1 ? const Color(0xFF4FC3F7) : Colors.grey,
+            color: currentIndex == 1 ? const Color(0xFF4FC3F7) : Theme.of(context).iconTheme.color,
             size: 22,
           ),
           label: 'Account',
