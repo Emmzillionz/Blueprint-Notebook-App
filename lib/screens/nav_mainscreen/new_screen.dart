@@ -14,26 +14,38 @@ class NewScreen extends StatefulWidget {
 }
 
 class _NewScreenState extends State<NewScreen> {
+  late TextEditingController _titleController;
+  late TextEditingController _contentController;
 
-  final TextEditingController _titleController = TextEditingController();
-  final TextEditingController _contentController = TextEditingController();
+  late String _originalTitle;
+  late String _originalContent;
 
   @override
   void initState() {
     super.initState();
-    _titleController.text = widget.note.title;
-    _contentController.text = widget.note.content;
-  }
+    _titleController = TextEditingController(text: widget.note.title);
+    _contentController = TextEditingController(text: widget.note.content);
 
+    // ✅ Store originals for comparison
+    _originalTitle = widget.note.title;
+    _originalContent = widget.note.content;
+  }
 
   Future<void> _saveAndExit() async {
     debugPrint("➡️ Save button pressed");
     final title = _titleController.text.trim();
     final content = _contentController.text.trim();
 
-    // ✅ Prevent saving if both fields are empty
-    if (title.isEmpty && content.isEmpty) {
-      debugPrint("⚠️ Empty note — not saving.");
+    // ✅ Prevent saving if both fields are empty (new note case)
+    if (widget.note.id.isEmpty && title.isEmpty && content.isEmpty) {
+      debugPrint("⚠️ Empty new note — not saving.");
+      if (mounted) Navigator.pop(context);
+      return;
+    }
+
+    // ✅ Prevent saving if nothing changed (existing note case)
+    if (title == _originalTitle && content == _originalContent) {
+      debugPrint("ℹ️ No changes detected — not saving.");
       if (mounted) Navigator.pop(context);
       return;
     }
@@ -55,25 +67,22 @@ class _NewScreenState extends State<NewScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-          title: const Text('Edit Note'),
-          leading: BackButton(
-            // ✅ FIX: Use the async save-and-exit function
+        title: Text(widget.note.id.isEmpty ? 'New Note' : 'Edit Note'),
+        leading: BackButton(onPressed: _saveAndExit),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.save),
             onPressed: _saveAndExit,
-          ),
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.save),
-              onPressed: _saveAndExit,
-            )
-          ]),
+          )
+        ],
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: <Widget>[
             TextField(
               controller: _titleController,
-              style:
-                  const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               decoration: const InputDecoration(
                 hintText: 'Title',
                 border: InputBorder.none,

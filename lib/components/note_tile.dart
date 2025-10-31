@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../models/note_model.dart'; // Import for date formatting
+import '../models/note_model.dart';
+import '../screens/nav_mainscreen/new_screen.dart'; // Import for date formatting
 
 // Assuming your Note class is available
 
@@ -38,7 +39,14 @@ class NoteTile extends StatelessWidget {
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      child: ListTile(
+      child: ListTile(onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => NewScreen(note: note),
+          ),
+        );
+      },
         tileColor: Theme.of(context).cardTheme.color,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(15),

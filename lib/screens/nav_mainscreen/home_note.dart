@@ -61,8 +61,6 @@ class _HomeNoteState extends State<HomeNote> {
     super.dispose();
   }
 
-
-
   @override
   Widget build(BuildContext context) {
     final noteProvider = context.watch<NoteProvider>();
@@ -97,18 +95,10 @@ class _HomeNoteState extends State<HomeNote> {
             if (index >= notesList.length) {
               return const SizedBox.shrink();
             }
-
             final note = notesList[index];
             return SizeTransition(
                sizeFactor: animation,
-              child: ListTile(
-                title: Text(note.title),
-                subtitle: Text(note.content),
-                trailing: IconButton(
-                  icon: const Icon(Icons.delete),
-                  onPressed: () {},
-                ),
-              )
+              child: NoteTile(note: note,),
             );
           },
         );
@@ -205,12 +195,10 @@ class _HomeNoteState extends State<HomeNote> {
                   .toList();
 
               final query = _searchController.text.toLowerCase();
-              final notes = allNotes
-                  .where((note) => !note.isArchived) // ✅ filter out archived
-                  .where((note) =>
-              note.title.toLowerCase().contains(query) ||
-                  note.content.toLowerCase().contains(query))
-                  .toList();
+              final notes = allNotes.where((note) {
+                return note.title.toLowerCase().contains(query) ||
+                    note.content.toLowerCase().contains(query);
+              }).toList();
               if (notes.isEmpty) {
                 return const SliverFillRemaining(
                   child: Center(child: Text("No results found")),
