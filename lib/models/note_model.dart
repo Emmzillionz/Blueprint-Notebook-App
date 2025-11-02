@@ -7,8 +7,8 @@ class Note {
   String userId; // Make mutable (non-final)
   String title; // Make mutable (non-final)
   String content; // Make mutable (non-final)
-   DateTime date; // Date can remain final if you don't update it directly
-  final bool isArchived;
+  DateTime date; // Date can remain final if you don't update it directly
+  bool isArchived;
 
   Note({
     required this.id,

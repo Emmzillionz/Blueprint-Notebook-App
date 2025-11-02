@@ -176,29 +176,16 @@ class _HomeNoteState extends State<HomeNote> {
                       ),),
             ),
           ),
-          StreamBuilder<QuerySnapshot>(
-            stream: FirebaseFirestore.instance
-                .collection('users')
-                .doc(FirebaseAuth.instance.currentUser!.uid)
-                .collection('notes')
-                .orderBy('timestamp', descending: true)
-                .snapshots(),
-            builder: (context, snapshot) {
-              if (!snapshot.hasData) {
-                return const SliverFillRemaining(
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              }
-
-              final allNotes = snapshot.data!.docs
-                  .map((doc) => Note.fromFirestore(doc as DocumentSnapshot<Map<String, dynamic>>, null))
-                  .toList();
-
+          Consumer<NoteProvider>(
+            builder: (context, provider, _) {
               final query = _searchController.text.toLowerCase();
-              final notes = allNotes.where((note) {
+
+              // provider.notes already filters active notes + search query
+              final notes = provider.notes.where((note) {
                 return note.title.toLowerCase().contains(query) ||
                     note.content.toLowerCase().contains(query);
               }).toList();
+
               if (notes.isEmpty) {
                 return const SliverFillRemaining(
                   child: Center(child: Text("No results found")),
@@ -208,7 +195,58 @@ class _HomeNoteState extends State<HomeNote> {
                 delegate: SliverChildBuilderDelegate(
                       (context, index) {
                     final note = notes[index];
-                    return NoteTile(note: note,);
+                    return  Dismissible(
+                        key: Key(note.id),
+                        background: Container(
+                          color: Colors.blue,
+                          alignment: Alignment.centerLeft,
+                          padding: const EdgeInsets.only(left: 20),
+                          child: const Icon(Icons.archive, color: Colors.white),
+                        ),
+                        secondaryBackground: Container(
+                          color: Colors.red,
+                          alignment: Alignment.centerRight,
+                          padding: const EdgeInsets.only(right: 20),
+                          child: const Icon(Icons.delete, color: Colors.white),
+                        ),
+                        confirmDismiss: (direction) async {
+                          final provider = context.read<NoteProvider>();
+
+                          if (direction == DismissDirection.startToEnd) {
+                            // ✅ Archive immediately
+                            provider.archiveNote(note.id);
+                            return true; // remove from list
+                          } else if (direction == DismissDirection.endToStart) {
+                            // ✅ Show confirmation dialog before delete
+                            final shouldDelete = await showDialog<bool>(
+                              context: context,
+                              builder: (ctx) => AlertDialog(
+                                title: const Text("Delete Note"),
+                                content: const Text("Are you sure you want to delete this note?"),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.of(ctx).pop(false),
+                                    child: const Text("Cancel"),
+                                  ),
+                                  TextButton(
+                                    onPressed: () => Navigator.of(ctx).pop(true),
+                                    child: const Text("Delete", style: TextStyle(color: Colors.red)),
+                                  ),
+                                ],
+                              ),
+                            );
+
+                            if (shouldDelete == true) {
+                              provider.deleteNote(note.id);
+                              return true; // remove from list
+                            } else {
+                              return false; // keep it
+                            }
+                          }
+                          return false;
+                      },
+                      child: NoteTile(note: note,)
+                    );
                   },childCount: notes.length,
                 ),
               );

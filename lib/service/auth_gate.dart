@@ -7,6 +7,7 @@ import '../models/cart_model.dart';
 import '../provider/note_provider.dart';
 import '../provider/theme_provider.dart';
 import '../screens/login_sign_up/login_screen.dart';
+import '../screens/login_sign_up/sign_up_screen.dart';
 
 class AuthGate extends StatefulWidget {
 

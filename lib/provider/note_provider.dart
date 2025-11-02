@@ -145,4 +145,48 @@ class NoteProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  // ✅ Archive locally
+  void archiveNote(String id) {
+    final i = _allNotes.indexWhere((n) => n.id == id);
+    if (i == -1) return;
+    _allNotes[i] = _allNotes[i]..isArchived = true;
+    notifyListeners();
+  }
+
+  // ✅ Unarchive locally
+  void unarchiveNote(String id) {
+    final i = _allNotes.indexWhere((n) => n.id == id);
+    if (i == -1) return;
+    _allNotes[i] = _allNotes[i]..isArchived = false;
+    notifyListeners();
+  }
+
+  // ✅ Delete locally
+  void deleteNote(String id) {
+    _allNotes.removeWhere((n) => n.id == id);
+    notifyListeners();
+  }
+
+  // Optional: seed with demo data for testing
+  void seedDemo() {
+    _allNotes.clear();
+    _allNotes.addAll([
+      Note(
+        id: '1',
+        userId: 'local',
+        title: 'Welcome',
+        content: 'Tap to edit. Swipe to archive.',
+        date: DateTime.now(),
+      ),
+      Note(
+        id: '2',
+        userId: 'local',
+        title: 'Sample',
+        content: 'This is a sample note.',
+        date: DateTime.now().subtract(const Duration(minutes: 5)),
+      ),
+    ]);
+    notifyListeners();
+  }
 }

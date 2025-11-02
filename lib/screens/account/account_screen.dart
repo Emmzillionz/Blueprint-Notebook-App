@@ -19,7 +19,6 @@ class AccountScreen extends StatelessWidget {
     final themeProvider = Provider.of<ThemeProvider>(context);
     final user = FirebaseAuth.instance.currentUser;
 
-
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SingleChildScrollView(
@@ -34,19 +33,22 @@ class AccountScreen extends StatelessWidget {
                   onPressed: () {
                     pushScreenWithoutNavBar(context, const SettingsScreen());
                   },
-                  icon: Icon(Icons.settings_outlined, color: Theme.of(context).iconTheme.color),
+                  icon: Icon(Icons.settings_outlined,
+                      color: Theme.of(context).iconTheme.color),
                 ),
                 Text(
                   "Account",
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+                        fontWeight: FontWeight.w800,
+                      ),
                 ),
                 IconButton(
                   onPressed: () {
-                    pushScreenWithoutNavBar(context, const NotificationScreen());
+                    pushScreenWithoutNavBar(
+                        context, const NotificationScreen());
                   },
-                  icon: Icon(Icons.notifications_outlined, color: Theme.of(context).iconTheme.color),
+                  icon: Icon(Icons.notifications_outlined,
+                      color: Theme.of(context).iconTheme.color),
                 ),
               ],
             ),
@@ -68,12 +70,18 @@ class AccountScreen extends StatelessWidget {
             // Email and Name
             Text(
               'Email: ${user?.email ?? 'No email'}',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 18),
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(fontSize: 18),
             ),
             const SizedBox(height: 20),
             Text(
               'Name: ${user?.displayName ?? 'No name set'}',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 18),
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(fontSize: 18),
             ),
 
             const SizedBox(height: 25),
@@ -84,7 +92,14 @@ class AccountScreen extends StatelessWidget {
               context,
               "Archives",
               Icons.archive_outlined,
-              onTap:(){},
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const ArchiveScreen(),
+                  ),
+                );
+              },
             ),
             _buildListTile(context, "Help and Support", Icons.help_outline),
 
@@ -103,8 +118,23 @@ class AccountScreen extends StatelessWidget {
 
             // Logout
             ListTile(
-              onTap: () => _onLogoutPressed(context),
-              title: const Text("Log out"),
+              onTap: ()  =>  showDialog<bool>(
+                context: context,
+                builder: (context) =>
+                  AlertDialog( title: const Text("Delete Note"),
+                    content: const Text("Are you sure you want to log out your account?"),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.of(context).pop(false),
+                        child: const Text("Cancel"),
+                      ),
+                      TextButton(
+                        onPressed: () => _onLogoutPressed(context),
+                        child: const Text("log out", style: TextStyle(color: Colors.red)),
+                      ),
+                    ],),
+                 ),
+                title: const Text("Log out"),
               leading: const Icon(Icons.logout_outlined),
               trailing: const Icon(Icons.arrow_forward_ios_outlined),
             ),
@@ -114,7 +144,8 @@ class AccountScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildListTile(BuildContext context, String title, IconData icon, {VoidCallback? onTap}) {
+  Widget _buildListTile(BuildContext context, String title, IconData icon,
+      {VoidCallback? onTap}) {
     return ListTile(
       onTap: onTap,
       shape: RoundedRectangleBorder(
@@ -137,8 +168,11 @@ class AccountScreen extends StatelessWidget {
     if (context.mounted) {
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (context) => const LoginScreen()),
-            (Route<dynamic> route) => false,
+        (Route<dynamic> route) => false,
       );
+    } else{
+
     }
   }
 }
+
