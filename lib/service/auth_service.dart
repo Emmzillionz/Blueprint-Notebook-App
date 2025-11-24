@@ -21,6 +21,8 @@ class AuthService {
           email: email,
           password: password,
         );
+        // ✅ Update FirebaseAuth profile
+        await credential.user!.updateDisplayName(name);
         await _firestore.collection('userData').doc(credential.user!.uid).set({
           "name": name,
           "uid": credential.user!.uid,

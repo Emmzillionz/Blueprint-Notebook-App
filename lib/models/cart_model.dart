@@ -9,12 +9,13 @@ class CartModel extends ChangeNotifier{
     ['Tea', '3.50','assets/images/image3.png', Colors.brown],
     ['Chicken', '12.00','assets/images/image4.png', Colors.red],
   ];
+  get shopItems=> _shopItems;
 
   // list of cart items
   final List _cartItems = [];
 
   get cartItems => _cartItems;
-  get shopItems=> _shopItems;
+
 
   // add cartItems
   void addItemsToCart (int index) {

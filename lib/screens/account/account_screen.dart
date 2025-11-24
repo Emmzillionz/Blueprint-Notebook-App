@@ -18,7 +18,6 @@ class AccountScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final themeProvider = Provider.of<ThemeProvider>(context);
     final user = FirebaseAuth.instance.currentUser;
-
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SingleChildScrollView(
@@ -122,7 +121,8 @@ class AccountScreen extends StatelessWidget {
                 context: context,
                 builder: (context) =>
                   AlertDialog( title: const Text("Delete Note"),
-                    content: const Text("Are you sure you want to log out your account?"),
+                    content: const Text("Are you sure you want to log out? "
+                        "Once you log out, you will need to log in back with your email and password.",),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.of(context).pop(false),

@@ -22,7 +22,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
           ),
         ),
       ),
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
         children: [
           SafeArea(
@@ -51,21 +51,27 @@ class ListTileW extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ListTile(
-      title: Row(
+    return  ListTile(
+      title:  Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             'Account activity',
-            style: TextStyle(fontWeight: FontWeight.w600),
-          ),
-          Text('Just now')
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,fontSize: 20
+            ), ),
+          Text('Just now',style:  Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.normal,fontSize: 15
+          ),),
         ],
       ),
-      subtitle: Text(
+      subtitle:  Text(
         "Your prediction has been completed. Check it out on the home screen now",
+        style:  Theme.of(context).textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.normal,fontSize: 15
+        ),
       ),
-      tileColor: Colors.white70,
+      tileColor: Theme.of(context).cardColor,
 
     );
   }

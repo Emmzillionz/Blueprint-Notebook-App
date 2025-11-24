@@ -16,6 +16,11 @@ class NoteProvider with ChangeNotifier {
   String? get currentUserId => FirebaseAuth.instance.currentUser?.uid;
   User? get currentUser => _auth.currentUser;
 
+  List<Note> get archivedNotes =>
+      _allNotes.where((note) => note.isArchived).toList();
+  List<Note> get activeNotes =>
+      _allNotes.where((note) => !note.isArchived).toList();
+
   List<Note> get notes {
     if (_searchQuery.isEmpty) {
       return _allNotes;
@@ -146,25 +151,49 @@ class NoteProvider with ChangeNotifier {
     }
   }
 
-  // ✅ Archive locally
-  void archiveNote(String id) {
-    final i = _allNotes.indexWhere((n) => n.id == id);
-    if (i == -1) return;
-    _allNotes[i] = _allNotes[i]..isArchived = true;
-    notifyListeners();
+  Future<void> archiveNote(String id) async {
+    final userId = FirebaseAuth.instance.currentUser!.uid;
+    await FirebaseFirestore.instance
+        .collection('users')
+        .doc(userId)
+        .collection('notes')
+        .doc(id)
+        .update({'isArchived': true});
+
+    final index = _allNotes.indexWhere((note) => note.id == id);
+    if (index != -1) {
+      _allNotes[index].isArchived = true;
+      notifyListeners();
+    }
   }
 
-  // ✅ Unarchive locally
-  void unarchiveNote(String id) {
-    final i = _allNotes.indexWhere((n) => n.id == id);
-    if (i == -1) return;
-    _allNotes[i] = _allNotes[i]..isArchived = false;
-    notifyListeners();
+  Future<void> unarchiveNote(String id) async {
+    final userId = FirebaseAuth.instance.currentUser!.uid;
+    await FirebaseFirestore.instance
+        .collection('users')
+        .doc(userId)
+        .collection('notes')
+        .doc(id)
+        .update({'isArchived': false});
+
+    final index = _allNotes.indexWhere((note) => note.id == id);
+    if (index != -1) {
+      _allNotes[index].isArchived = false;
+      notifyListeners();
+    }
   }
 
-  // ✅ Delete locally
-  void deleteNote(String id) {
-    _allNotes.removeWhere((n) => n.id == id);
+
+  Future<void> deleteNote(String id) async {
+    final userId = FirebaseAuth.instance.currentUser!.uid;
+    await FirebaseFirestore.instance
+        .collection('users')
+        .doc(userId)
+        .collection('notes')
+        .doc(id)
+        .delete();
+
+    _allNotes.removeWhere((note) => note.id == id);
     notifyListeners();
   }
 

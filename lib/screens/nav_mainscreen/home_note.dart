@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 
 import 'package:gemini_provider/screens/nav_mainscreen/new_screen.dart';
 
@@ -64,7 +65,7 @@ class _HomeNoteState extends State<HomeNote> {
   @override
   Widget build(BuildContext context) {
     final noteProvider = context.watch<NoteProvider>();
-    final notesList = noteProvider.notes;
+    final notesList = noteProvider.activeNotes;
     final isSearching = noteProvider.searchQuery.isNotEmpty;
     Widget buildContent() {
       if (isSearching && notesList.isEmpty) {
@@ -97,7 +98,7 @@ class _HomeNoteState extends State<HomeNote> {
             }
             final note = notesList[index];
             return SizeTransition(
-               sizeFactor: animation,
+              sizeFactor: animation,
               child: NoteTile(note: note,),
             );
           },
@@ -106,7 +107,9 @@ class _HomeNoteState extends State<HomeNote> {
     }
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: Theme
+          .of(context)
+          .scaffoldBackgroundColor,
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
@@ -133,28 +136,33 @@ class _HomeNoteState extends State<HomeNote> {
                     fontSize: 24),
               ),
             ),
-            backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
+            backgroundColor: Theme
+                .of(context)
+                .appBarTheme
+                .backgroundColor,
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(70),
               child: Padding(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
                 child: TextField(
                   controller: _searchController,
                   style: const TextStyle(color: Color(0xFF78909C)),
                   decoration: InputDecoration(
                     suffixIcon: _searchController.text.isNotEmpty
                         ? IconButton(
-                            icon: const Icon(Icons.clear,
-                                color: Color(0xFF546E7A)),
-                            onPressed: _clearSearch,
-                          )
+                      icon: const Icon(Icons.clear,
+                          color: Color(0xFF546E7A)),
+                      onPressed: _clearSearch,
+                    )
                         : null,
                     hintText: 'Search notes...',
                     hintStyle: const TextStyle(color: Color(0xFF78909C)),
                     prefixIcon:
-                        const Icon(Icons.search, color: Color(0xFF546E7A)),
-                    fillColor: Theme.of(context).hoverColor,
+                    const Icon(Icons.search, color: Color(0xFF546E7A)),
+                    fillColor: Theme
+                        .of(context)
+                        .hoverColor,
                     filled: true,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -170,10 +178,14 @@ class _HomeNoteState extends State<HomeNote> {
             child: Padding(
               padding: const EdgeInsets.all(16.0),
               child: Text('Recent Notes:',
-                  style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                      ),),
+                style: Theme
+                    .of(context)
+                    .textTheme
+                    .headlineLarge
+                    ?.copyWith(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),),
             ),
           ),
           Consumer<NoteProvider>(
@@ -181,11 +193,10 @@ class _HomeNoteState extends State<HomeNote> {
               final query = _searchController.text.toLowerCase();
 
               // provider.notes already filters active notes + search query
-              final notes = provider.notes.where((note) {
+              final notes = provider.activeNotes.where((note) {
                 return note.title.toLowerCase().contains(query) ||
                     note.content.toLowerCase().contains(query);
               }).toList();
-
               if (notes.isEmpty) {
                 return const SliverFillRemaining(
                   child: Center(child: Text("No results found")),
@@ -195,59 +206,32 @@ class _HomeNoteState extends State<HomeNote> {
                 delegate: SliverChildBuilderDelegate(
                       (context, index) {
                     final note = notes[index];
-                    return  Dismissible(
-                        key: Key(note.id),
-                        background: Container(
-                          color: Colors.blue,
-                          alignment: Alignment.centerLeft,
-                          padding: const EdgeInsets.only(left: 20),
-                          child: const Icon(Icons.archive, color: Colors.white),
-                        ),
-                        secondaryBackground: Container(
-                          color: Colors.red,
-                          alignment: Alignment.centerRight,
-                          padding: const EdgeInsets.only(right: 20),
-                          child: const Icon(Icons.delete, color: Colors.white),
-                        ),
-                        confirmDismiss: (direction) async {
-                          final provider = context.read<NoteProvider>();
-
-                          if (direction == DismissDirection.startToEnd) {
-                            // ✅ Archive immediately
-                            provider.archiveNote(note.id);
-                            return true; // remove from list
-                          } else if (direction == DismissDirection.endToStart) {
-                            // ✅ Show confirmation dialog before delete
-                            final shouldDelete = await showDialog<bool>(
-                              context: context,
-                              builder: (ctx) => AlertDialog(
-                                title: const Text("Delete Note"),
-                                content: const Text("Are you sure you want to delete this note?"),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.of(ctx).pop(false),
-                                    child: const Text("Cancel"),
-                                  ),
-                                  TextButton(
-                                    onPressed: () => Navigator.of(ctx).pop(true),
-                                    child: const Text("Delete", style: TextStyle(color: Colors.red)),
-                                  ),
-                                ],
-                              ),
-                            );
-
-                            if (shouldDelete == true) {
+                    return Slidable(
+                      key: Key(note.id),
+                      endActionPane: ActionPane(
+                        motion: const DrawerMotion(),
+                        children: [
+                          SlidableAction(
+                            onPressed: (_) {
+                              provider.archiveNote(note.id);
+                            },
+                            backgroundColor: Colors.blue,
+                            icon: Icons.archive,
+                            label: 'Archive',
+                          ),
+                          SlidableAction(
+                            onPressed: (_) {
                               provider.deleteNote(note.id);
-                              return true; // remove from list
-                            } else {
-                              return false; // keep it
-                            }
-                          }
-                          return false;
-                      },
-                      child: NoteTile(note: note,)
+                            },
+                            backgroundColor: Colors.red,
+                            icon: Icons.delete,
+                            label: 'Delete',
+                          ),
+                        ],
+                      ),
+                      child: NoteTile(note: note),
                     );
-                  },childCount: notes.length,
+                      }, childCount: notes.length,
                 ),
               );
             },
@@ -262,7 +246,7 @@ class _HomeNoteState extends State<HomeNote> {
         shape: const CircleBorder(),
         onPressed: () {
           final newNote =
-              context.read<NoteProvider>().createNewNotePlaceholder();
+          context.read<NoteProvider>().createNewNotePlaceholder();
           Navigator.of(context).push(
             MaterialPageRoute(builder: (context) => NewScreen(note: newNote)),
           );

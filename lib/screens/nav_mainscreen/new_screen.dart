@@ -65,7 +65,7 @@ class _NewScreenState extends State<NewScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(widget.note.id.isEmpty ? 'New Note' : 'Edit Note'),
         leading: BackButton(onPressed: _saveAndExit),
@@ -82,10 +82,20 @@ class _NewScreenState extends State<NewScreen> {
           children: <Widget>[
             TextField(
               controller: _titleController,
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-              decoration: const InputDecoration(
+              style:  Theme.of(context).textTheme.displaySmall?.copyWith(
+                fontWeight: FontWeight.w400,
+                fontSize: 16,
+                color: const Color(0xFF9E9EA4),
+              ),
+              decoration: InputDecoration(
                 hintText: 'Title',
                 border: InputBorder.none,
+                hintStyle:
+                Theme.of(context).textTheme.displaySmall?.copyWith(
+                  fontWeight: FontWeight.w400,
+                  fontSize: 16,
+                  color: const Color(0xFF9E9EA4),
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -94,7 +104,13 @@ class _NewScreenState extends State<NewScreen> {
                 controller: _contentController,
                 keyboardType: TextInputType.multiline,
                 maxLines: null,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
+                  hintStyle:
+                  Theme.of(context).textTheme.displaySmall?.copyWith(
+                    fontWeight: FontWeight.w400,
+                    fontSize: 16,
+                    color: const Color(0xFF9E9EA4),
+                  ),
                   hintText: 'Content',
                   border: InputBorder.none,
                 ),
