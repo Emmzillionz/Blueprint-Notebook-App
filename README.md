@@ -1,4 +1,4 @@
-# gemini_provider
+#Blueprint Notepad
 
 A new Flutter project.
 
